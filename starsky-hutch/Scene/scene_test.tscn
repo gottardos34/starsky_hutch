@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://sb8u3nyhywks"]
+
+[ext_resource type="PackedScene" uid="uid://dxns71kkvrhbo" path="res://Scene/player_car.tscn" id="1_jeqfl"]
+[ext_resource type="Texture2D" uid="uid://df5sbuahcb6xw" path="res://Download/light/texture_01.png" id="2_rdiye"]
+[ext_resource type="Script" uid="uid://bgb2o4nbabnkv" path="res://Scripts/camera_follow_3d.gd" id="3_y3f04"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rdiye"]
+size = Vector3(100, 0.1, 100)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y3f04"]
+albedo_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
+albedo_texture = ExtResource("2_rdiye")
+uv1_scale = Vector3(10, 10, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_msfi0"]
+transparency = 1
+albedo_color = Color(0.99999994, 0.19865322, 0.09447069, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5g6g8"]
+
+[node name="SCENE_TEST" type="Node3D" unique_id=1219785636]
+
+[node name="PlayerCar" parent="." unique_id=331000377 instance=ExtResource("1_jeqfl")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0.16834974, 0.049999237, -1.2061996)
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1399820240]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=553506219]
+shape = SubResource("BoxShape3D_rdiye")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Ground" unique_id=875675232]
+size = Vector3(100, 0.1, 100)
+material = SubResource("StandardMaterial3D_y3f04")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2012481669]
+transform = Transform3D(1, 0, 0, 0, 0.9692953, 0.24589953, 0, -0.24589953, 0.9692953, 1.7642975, 36.018803, 6.4861236)
+
+[node name="Obstacle" type="StaticBody3D" parent="." unique_id=2030866402 groups=["camera_fade_obstacle"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7626593, 0.5453601, -7.33747)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Obstacle" unique_id=406024203]
+size = Vector3(3, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacle" unique_id=606987234]
+shape = SubResource("BoxShape3D_5g6g8")
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=269812710]
+script = ExtResource("3_y3f04")
+target_path = NodePath("../PlayerCar")
+camera_path = NodePath("Camera3D")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=14403222]

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dxns71kkvrhbo"]
+
+[ext_resource type="Script" uid="uid://2qsc3fc2ligj" path="res://Scripts/player_car_controller.gd" id="1_fta22"]
+[ext_resource type="Texture2D" uid="uid://unamrvqy38be" path="res://Asset/variation-a.png" id="1_mbckl"]
+[ext_resource type="ArrayMesh" uid="uid://ihjwmylhp15f" path="res://Asset/vehicle-racer.obj" id="2_fta22"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ig0s"]
+albedo_texture = ExtResource("1_mbckl")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ig0s"]
+size = Vector3(0.5083008, 0.44439697, 0.87841797)
+
+[node name="PlayerCar" type="CharacterBody3D" unique_id=331000377]
+script = ExtResource("1_fta22")
+visual_node_path = NodePath("VehicleRacer")
+
+[node name="VehicleRacer" type="MeshInstance3D" parent="." unique_id=540862993]
+material_override = SubResource("StandardMaterial3D_6ig0s")
+mesh = ExtResource("2_fta22")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1303439548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0012207031, 0.22628683, 0.0026855469)
+shape = SubResource("BoxShape3D_6ig0s")
