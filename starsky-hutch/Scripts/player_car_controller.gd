@@ -10,7 +10,7 @@ signal style_event(label: String, points: int)
 @export_group("Vitesse")
 @export var max_speed: float = 15.0
 @export var reverse_speed: float = 3.0
-@export var acceleration: float = 3.5
+@export var acceleration: float = 6.5
 @export var brake_force: float = 30.0
 @export var natural_slowdown: float = 8.0
 
@@ -25,6 +25,8 @@ signal style_event(label: String, points: int)
 @export var normal_grip: float = 10.0
 @export var drift_grip: float = 2.0
 @export var drift_speed_loss: float = 3.0
+@export var drift_impulse_duration: float = 0.55
+@export var handbrake_force: float = 8.0
 @export var drift_exit_speed_multiplier: float = 0.65
 @export var drift_recovery_duration: float = 0.35
 @export var drift_recovery_grip: float = 5.0
@@ -46,7 +48,12 @@ signal style_event(label: String, points: int)
 @export var shot_slowdown_value: float = 5.0
 
 @export_group("Collision")
-@export var collision_speed_loss: float = 0.45
+@export var frontal_collision_speed_loss: float = 0.35
+@export var side_collision_speed_loss: float = 0.68
+@export var side_collision_front_dot: float = 0.45
+@export var side_wall_align_strength: float = 0.85
+@export var side_wall_align_offset_degrees: float = 1.0
+@export var side_wall_min_align_speed: float = 2.0
 @export var heavy_collision_threshold: float = 12.0
 @export var gravity_force: float = 30.0
 
@@ -59,7 +66,9 @@ var ammo: int
 var _boost_time_left: float = 0.0
 var _boost_cooldown_left: float = 0.0
 var _shoot_cooldown_left: float = 0.0
+var _drift_impulse_left: float = 0.0
 var _drift_recovery_left: float = 0.0
+var _handbrake_was_pressed: bool = false
 var _was_drifting: bool = false
 var _drift_time: float = 0.0
 var _spawn_transform: Transform3D
@@ -77,8 +86,13 @@ func _physics_process(delta: float) -> void:
 	var accel_input := _get_accelerate_input()
 	var brake_input := _get_brake_input()
 	var steer_input := _get_steer_input()
-	var wants_drift := _is_pressed("car_drift") or Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
-	var is_drifting := wants_drift and absf(speed) >= min_drift_speed
+	var handbrake_pressed := _get_handbrake_pressed()
+	var handbrake_just_pressed := handbrake_pressed and not _handbrake_was_pressed
+
+	if handbrake_just_pressed and absf(speed) >= min_drift_speed:
+		_drift_impulse_left = drift_impulse_duration
+
+	var is_drifting := _drift_impulse_left > 0.0 and absf(speed) >= min_drift_speed
 
 	if _is_just_pressed("car_reset") or Input.is_key_pressed(KEY_R):
 		reset_to_spawn()
@@ -90,13 +104,14 @@ func _physics_process(delta: float) -> void:
 		_try_shoot()
 
 	_update_timers(delta)
-	_update_speed(delta, accel_input, brake_input, is_drifting)
+	_update_speed(delta, accel_input, brake_input, handbrake_pressed, is_drifting)
 	_update_rotation(delta, steer_input, is_drifting)
 	_update_velocity(delta, is_drifting)
 	_update_drift_style(delta, is_drifting)
 
 	move_and_slide()
 	_handle_collisions()
+	_handbrake_was_pressed = handbrake_pressed
 
 
 func reset_to_spawn() -> void:
@@ -117,10 +132,11 @@ func _update_timers(delta: float) -> void:
 	_boost_time_left = maxf(_boost_time_left - delta, 0.0)
 	_boost_cooldown_left = maxf(_boost_cooldown_left - delta, 0.0)
 	_shoot_cooldown_left = maxf(_shoot_cooldown_left - delta, 0.0)
+	_drift_impulse_left = maxf(_drift_impulse_left - delta, 0.0)
 	_drift_recovery_left = maxf(_drift_recovery_left - delta, 0.0)
 
 
-func _update_speed(delta: float, accel_input: float, brake_input: float, is_drifting: bool) -> void:
+func _update_speed(delta: float, accel_input: float, brake_input: float, handbrake_pressed: bool, is_drifting: bool) -> void:
 	var current_max_speed := max_speed
 	var current_acceleration := acceleration
 
@@ -142,6 +158,9 @@ func _update_speed(delta: float, accel_input: float, brake_input: float, is_drif
 
 	if is_drifting:
 		speed = move_toward(speed, 0.0, drift_speed_loss * delta)
+
+	if handbrake_pressed:
+		speed = move_toward(speed, 0.0, handbrake_force * delta)
 
 
 func _update_rotation(delta: float, steer_input: float, is_drifting: bool) -> void:
@@ -233,6 +252,9 @@ func _handle_collisions() -> void:
 		var collision := get_slide_collision(index)
 		var hit_body := collision.get_collider() as Node
 		var impact_strength := absf(speed)
+		var forward := -global_transform.basis.z.normalized()
+		var front_dot := absf(forward.dot(collision.get_normal()))
+		var is_side_collision := front_dot < side_collision_front_dot
 
 		if impact_strength >= heavy_collision_threshold:
 			emit_signal("style_event", "Interception musclee", 15)
@@ -240,8 +262,34 @@ func _handle_collisions() -> void:
 		if hit_body != null and hit_body.has_method("receive_police_impact"):
 			hit_body.call("receive_police_impact", impact_strength)
 
-		speed *= collision_speed_loss
+		if is_side_collision:
+			_align_with_wall(collision.get_normal())
+			speed *= side_collision_speed_loss
+		else:
+			speed *= frontal_collision_speed_loss
+
 		emit_signal("collision_hit", hit_body, impact_strength)
+
+
+func _align_with_wall(wall_normal: Vector3) -> void:
+	if absf(speed) < side_wall_min_align_speed:
+		return
+
+	var flat_normal := Vector3(wall_normal.x, 0.0, wall_normal.z)
+	if flat_normal.length_squared() < 0.001:
+		return
+
+	flat_normal = flat_normal.normalized()
+	var wall_direction := Vector3(-flat_normal.z, 0.0, flat_normal.x).normalized()
+	var current_forward := -global_transform.basis.z.normalized()
+
+	if wall_direction.dot(current_forward) < 0.0:
+		wall_direction = -wall_direction
+
+	var offset_sign := 1.0 if flat_normal.cross(wall_direction).y >= 0.0 else -1.0
+	var wanted_forward := wall_direction.rotated(Vector3.UP, deg_to_rad(side_wall_align_offset_degrees) * offset_sign).normalized()
+	var wanted_yaw := atan2(-wanted_forward.x, -wanted_forward.z)
+	rotation.y = lerp_angle(rotation.y, wanted_yaw, side_wall_align_strength)
 
 
 func _get_accelerate_input() -> float:
@@ -271,6 +319,10 @@ func _get_steer_input() -> float:
 		joy = 0.0
 
 	return clampf(keyboard + action + joy, -1.0, 1.0)
+
+
+func _get_handbrake_pressed() -> bool:
+	return _is_pressed("car_drift") or Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
 
 
 func _get_action_strength(action_name: StringName) -> float:

@@ -17,6 +17,7 @@ transparency = 1
 albedo_color = Color(0.99999994, 0.19865322, 0.09447069, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5g6g8"]
+size = Vector3(10, 1, 1)
 
 [node name="SCENE_TEST" type="Node3D" unique_id=1219785636]
 
@@ -29,21 +30,12 @@ transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0.16834974, 0.049999237
 shape = SubResource("BoxShape3D_rdiye")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="Ground" unique_id=875675232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06560135, 0, -0.004415512)
 size = Vector3(100, 0.1, 100)
 material = SubResource("StandardMaterial3D_y3f04")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2012481669]
 transform = Transform3D(1, 0, 0, 0, 0.9692953, 0.24589953, 0, -0.24589953, 0.9692953, 1.7642975, 36.018803, 6.4861236)
-
-[node name="Obstacle" type="StaticBody3D" parent="." unique_id=2030866402 groups=["camera_fade_obstacle"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7626593, 0.5453601, -7.33747)
-
-[node name="CSGBox3D" type="CSGBox3D" parent="Obstacle" unique_id=406024203]
-size = Vector3(3, 1, 1)
-material = SubResource("StandardMaterial3D_msfi0")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacle" unique_id=606987234]
-shape = SubResource("BoxShape3D_5g6g8")
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=269812710]
 script = ExtResource("3_y3f04")
@@ -51,3 +43,55 @@ target_path = NodePath("../PlayerCar")
 camera_path = NodePath("Camera3D")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=14403222]
+
+[node name="List_obstacle" type="Node3D" parent="." unique_id=1746517512]
+
+[node name="Obstacle2" type="StaticBody3D" parent="List_obstacle" unique_id=1181129252 groups=["camera_fade_obstacle"]]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.7130213, 0.5453601, -7.8580704)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="List_obstacle/Obstacle2" unique_id=1717101077]
+size = Vector3(10, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="List_obstacle/Obstacle2" unique_id=294036105]
+shape = SubResource("BoxShape3D_5g6g8")
+
+[node name="Obstacle3" type="StaticBody3D" parent="List_obstacle" unique_id=22576605 groups=["camera_fade_obstacle"]]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.6231985, 0.5453601, -7.8580704)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="List_obstacle/Obstacle3" unique_id=1954443172]
+size = Vector3(10, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="List_obstacle/Obstacle3" unique_id=195056167]
+shape = SubResource("BoxShape3D_5g6g8")
+
+[node name="Obstacle4" type="StaticBody3D" parent="List_obstacle" unique_id=657010487 groups=["camera_fade_obstacle"]]
+transform = Transform3D(-0.80020833, 0, 0.5997221, 0, 1, 0, -0.5997221, 0, -0.80020833, -4.6539054, 0.5453601, 2.4786224)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="List_obstacle/Obstacle4" unique_id=1967799011]
+size = Vector3(10, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="List_obstacle/Obstacle4" unique_id=1029346474]
+shape = SubResource("BoxShape3D_5g6g8")
+
+[node name="Obstacle5" type="StaticBody3D" parent="List_obstacle" unique_id=136225787 groups=["camera_fade_obstacle"]]
+transform = Transform3D(-0.80020833, 0, 0.5997221, 0, 1, 0, -0.5997221, 0, -0.80020833, 9.689198, 0.5453601, -0.2836151)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="List_obstacle/Obstacle5" unique_id=1835445351]
+size = Vector3(10, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="List_obstacle/Obstacle5" unique_id=961724160]
+shape = SubResource("BoxShape3D_5g6g8")
+
+[node name="Obstacle6" type="StaticBody3D" parent="List_obstacle" unique_id=7098836 groups=["camera_fade_obstacle"]]
+transform = Transform3D(1.0000001, 0, 0, 0, 1, 0, 0, 0, 1.0000001, -5.1454325, 0.5453601, -16.962898)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="List_obstacle/Obstacle6" unique_id=430345601]
+size = Vector3(10, 1, 1)
+material = SubResource("StandardMaterial3D_msfi0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="List_obstacle/Obstacle6" unique_id=408765159]
+shape = SubResource("BoxShape3D_5g6g8")
